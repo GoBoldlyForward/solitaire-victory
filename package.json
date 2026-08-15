@@ -1,0 +1,38 @@
+{
+  "name": "@goboldlyforward/solitaire-victory",
+  "version": "1.0.0",
+  "description": "The Solitaire victory animation as a drop-in canvas plugin. Classic trail-smearing bounce plus scatter, rain, fountain, and cyclone effects — 52 cards, zero dependencies.",
+  "main": "solitaire-victory.js",
+  "style": "solitaire-victory.css",
+  "files": [
+    "solitaire-victory.js",
+    "solitaire-victory.css",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GoBoldlyForward/solitaire-victory.git"
+  },
+  "keywords": [
+    "solitaire",
+    "victory-animation",
+    "bouncing-cards",
+    "playing-cards",
+    "celebration",
+    "confetti",
+    "canvas",
+    "animation",
+    "javascript"
+  ],
+  "author": "Go Boldly Forward",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "bugs": {
+    "url": "https://github.com/GoBoldlyForward/solitaire-victory/issues"
+  },
+  "homepage": "https://goboldlyforward.github.io/solitaire-victory/"
+}

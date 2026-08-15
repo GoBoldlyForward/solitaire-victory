@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://rsms.me; img-src 'self' data: blob: https:; font-src 'self' data: https://rsms.me; connect-src 'self';">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>solitaire-victory.js — the Solitaire victory card animation</title>
+  <meta name="description" content="The Solitaire win animation as a drop-in canvas plugin. Classic trail-smearing bounce plus scatter, rain, fountain, and cyclone effects. 52 cards, zero dependencies, one-liner fullscreen celebrations.">
+  <meta name="keywords" content="solitaire win animation, solitaire victory cards, bouncing cards javascript, card bounce effect, playing cards canvas animation, windows solitaire ending, card scatter effect, celebration animation javascript, confetti alternative, canvas card plugin">
+  <meta name="author" content="Go Boldly Forward">
+
+  <link rel="canonical" href="https://goboldlyforward.github.io/solitaire-victory/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="solitaire-victory.js — the Solitaire victory card animation">
+  <meta property="og:description" content="The Solitaire win animation as a drop-in canvas plugin. Classic trail-smearing bounce plus scatter, rain, fountain, and cyclone effects. 52 cards, zero dependencies.">
+  <meta property="og:url" content="https://goboldlyforward.github.io/solitaire-victory/">
+  <meta property="og:site_name" content="Go Boldly Forward Plugins">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="solitaire-victory.js — the Solitaire victory card animation">
+  <meta name="twitter:description" content="The Solitaire win animation as a drop-in canvas plugin. Classic trail-smearing bounce plus scatter, rain, fountain, and cyclone effects. 52 cards, zero dependencies.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "solitaire-victory.js",
+    "description": "The Solitaire win animation as a drop-in canvas plugin. Classic trail-smearing bounce plus scatter, rain, fountain, and cyclone effects. 52 cards, zero dependencies.",
+    "url": "https://goboldlyforward.github.io/solitaire-victory/",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Web Browser",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Go Boldly Forward",
+      "url": "https://goboldlyforward.com"
+    },
+    "keywords": "solitaire win animation, bouncing cards javascript, playing cards canvas animation, card scatter effect, celebration animation javascript"
+  }
+  </script>
+
+  <link rel="preconnect" href="https://rsms.me/">
+  <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+
+  <link rel="stylesheet" href="solitaire-victory.css">
+  <link rel="stylesheet" href="demo.css">
+
+  <style>
+    /* ---------- Accent (card red) ---------- */
+    :root {
+      --gbf-accent:      #dc2626;                    /* red-600 */
+      --gbf-accent-soft: rgba(220, 38, 38, 0.10);
+      --felt:            radial-gradient(ellipse 120% 90% at 50% 10%, #0d8f30, #04641c 75%);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme]) {
+        --gbf-accent:      #f87171;                  /* red-400 */
+        --gbf-accent-soft: rgba(248, 113, 113, 0.14);
+      }
+    }
+    :root[data-theme="dark"] {
+      --gbf-accent:      #f87171;
+      --gbf-accent-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    .gbf-section h3 {
+      font-family: var(--gbf-font-sans);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 2.5rem 0 0.75rem;
+    }
+
+    .gbf-section :not(pre) > code {
+      background: var(--gbf-bg-code);
+      border: 1px solid var(--gbf-border);
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+      font: 0.875em var(--gbf-font-mono);
+    }
+
+    /* ---------- Hero header on green felt ---------- */
+    .gbf-header.hero-felt {
+      position: relative;
+      overflow: hidden;
+      padding: 6.5rem 0 5rem;
+      background: var(--felt);
+      border-bottom: 1px solid #033d11;
+    }
+    .gbf-header.hero-felt .gbf-container { position: relative; z-index: 2; }
+    .gbf-header.hero-felt .gbf-title,
+    .gbf-header.hero-felt .gbf-eyebrow,
+    .gbf-header.hero-felt .gbf-nav a {
+      color: #f6fff6;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+    }
+    .gbf-header.hero-felt .gbf-tagline {
+      color: #d3f2d6;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.6);
+    }
+    .gbf-header.hero-felt .gbf-title__accent {
+      color: #ffd34d;
+      text-shadow:
+        0 0 12px rgba(255, 211, 77, 0.55),
+        0 0 26px rgba(255, 180, 0, 0.4);
+    }
+    .gbf-header.hero-felt .gbf-install {
+      background: rgba(2, 40, 12, 0.55);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #e8ffe9;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .gbf-header.hero-felt .gbf-install::before { color: #8dc498; }
+    .gbf-header.hero-felt .gbf-nav a {
+      border-bottom-color: rgba(255, 211, 77, 0.5);
+    }
+    .gbf-header.hero-felt .gbf-nav a:hover {
+      color: #ffd34d;
+      border-color: #ffd34d;
+    }
+    /* The cards animate behind the header copy. */
+    .hero-felt__cards {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .hero-felt__cards::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
+      z-index: 1;
+    }
+
+    /* ---------- Playground stage ---------- */
+    .gbf-canvas--bleed { padding: 0; overflow: hidden; }
+
+    .play-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background: var(--felt);
+    }
+    .play-stage .play-stage__cards { position: absolute; inset: 0; }
+
+    .controls {
+      display: grid;
+      gap: 1rem 1.25rem;
+      grid-template-columns: 1fr;
+      padding: 1rem 1.25rem;
+      background: var(--gbf-bg-elevated);
+      border: 1px solid var(--gbf-border);
+      border-radius: var(--gbf-radius);
+    }
+    @media (min-width: 640px) {
+      .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+    .control--buttons {
+      flex-direction: row;
+      align-items: flex-end;
+      gap: 0.625rem;
+    }
+    .control__label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gbf-fg-muted);
+    }
+    .control__value {
+      font-family: var(--gbf-font-mono);
+      font-size: 0.8125rem;
+      color: var(--gbf-fg);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .control__select {
+      appearance: none;
+      -webkit-appearance: none;
+      font: 0.9375rem var(--gbf-font-sans);
+      color: var(--gbf-fg);
+      background: var(--gbf-bg);
+      border: 1px solid var(--gbf-border-strong);
+      border-radius: var(--gbf-radius);
+      padding: 0.55rem 2rem 0.55rem 0.75rem;
+      background-image: linear-gradient(45deg, transparent 50%, var(--gbf-fg-muted) 50%), linear-gradient(135deg, var(--gbf-fg-muted) 50%, transparent 50%);
+      background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+    .control__select:focus {
+      outline: none;
+      border-color: var(--gbf-accent);
+      box-shadow: 0 0 0 3px var(--gbf-accent-soft);
+    }
+
+    .btn {
+      font: 600 0.9375rem var(--gbf-font-sans);
+      padding: 0.55rem 1.25rem;
+      border-radius: var(--gbf-radius);
+      border: 1px solid var(--gbf-accent);
+      background: var(--gbf-accent);
+      color: var(--gbf-accent-fg, #fff);
+      cursor: pointer;
+      transition: filter 0.15s, background 0.15s, color 0.15s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn:focus-visible {
+      outline: 2px solid var(--gbf-accent);
+      outline-offset: 2px;
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--gbf-fg);
+      border-color: var(--gbf-border-strong);
+    }
+    .btn--ghost:hover {
+      color: var(--gbf-accent);
+      border-color: var(--gbf-accent);
+      filter: none;
+    }
+    .btn--wide { width: 100%; }
+    .control--celebrate { grid-column: 1 / -1; }
+
+    /* ---------- Effect gallery ---------- */
+    .effect-grid {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+    .effect-tile {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      border-radius: var(--gbf-radius);
+      overflow: hidden;
+      border: 1px solid var(--gbf-border);
+      background: var(--felt);
+    }
+    .effect-tile__cards { position: absolute; inset: 0; }
+    .effect-tile__label {
+      position: absolute;
+      left: 0.6rem;
+      bottom: 0.55rem;
+      z-index: 2;
+      font-family: var(--gbf-font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+  </style>
+</head>
+<body>
+  <button class="gbf-theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+    <span class="gbf-theme-toggle__icon" aria-hidden="true">☾</span>
+  </button>
+
+  <header class="gbf-header hero-felt">
+    <div class="hero-felt__cards" id="hero-cards"></div>
+    <div class="gbf-container">
+      <p class="gbf-eyebrow">Plugin</p>
+      <h1 class="gbf-title">solitaire-victory<span class="gbf-title__accent">.js</span></h1>
+      <p class="gbf-tagline">The Solitaire victory animation as a drop-in canvas plugin. The classic trail-smearing bounce plus scatter, rain, fountain, and cyclone — 52 cards, zero dependencies.</p>
+      <code class="gbf-install">npm install @goboldlyforward/solitaire-victory</code>
+      <nav class="gbf-nav">
+        <a href="https://github.com/GoBoldlyForward/solitaire-victory">GitHub</a>
+        <a href="https://www.npmjs.com/package/@goboldlyforward/solitaire-victory">npm</a>
+        <a href="https://github.com/GoBoldlyForward/solitaire-victory#readme">Docs</a>
+        <a href="https://github.com/GoBoldlyForward/solitaire-victory/blob/main/CHANGELOG.md">Changelog</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+  <section class="gbf-section">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Playground</p>
+      <h2 class="gbf-section__title">Deal me in</h2>
+      <p class="gbf-section__lede">Pick an effect, tune the deck, and hit Deal. Every change here is one <code>setOptions()</code> call; the button is one <code>play()</code>.</p>
+
+      <div class="gbf-stage">
+        <div class="gbf-canvas gbf-canvas--bleed">
+          <div class="play-stage">
+            <div class="play-stage__cards" id="play-cards"></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="control">
+            <label class="control__label" for="ctrl-effect">
+              <span>Effect</span>
+              <span class="control__value" id="val-effect">bounce</span>
+            </label>
+            <select id="ctrl-effect" class="control__select">
+              <option value="bounce">bounce — the classic trail-smearing win</option>
+              <option value="scatter">scatter — 52-card blast from center</option>
+              <option value="rain">rain — cards tumble from the sky</option>
+              <option value="fountain">fountain — a geyser from below</option>
+              <option value="cyclone">cyclone — spiral out from the middle</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <label class="control__label" for="ctrl-cardwidth">
+              <span>Card size</span>
+              <span class="control__value"><span id="val-cardwidth">72</span> px</span>
+            </label>
+            <input type="range" id="ctrl-cardwidth" class="gbf-range" min="40" max="110" step="2" value="72">
+          </div>
+
+          <div class="control">
+            <label class="control__label" for="ctrl-speed">
+              <span>Speed</span>
+              <span class="control__value"><span id="val-speed">1.0</span>×</span>
+            </label>
+            <input type="range" id="ctrl-speed" class="gbf-range" min="0.25" max="2.5" step="0.05" value="1">
+          </div>
+
+          <div class="control control--buttons">
+            <button type="button" id="ctrl-deal" class="btn">Deal ▶</button>
+            <button type="button" id="ctrl-clear" class="btn btn--ghost">Clear</button>
+          </div>
+
+          <div class="control control--celebrate">
+            <button type="button" id="ctrl-celebrate" class="btn btn--ghost btn--wide" title="SolitaireVictory.celebrate() — fullscreen overlay, plays once, cleans itself up">🎉 Celebrate this whole page</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="gbf-section">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Gallery</p>
+      <h2 class="gbf-section__title">Five ways to win</h2>
+      <p class="gbf-section__lede">Each tile is a live <code>SolitaireVictory</code> instance on <code>loop</code>. Same 52-card deck, same physics knobs — only the <code>effect</code> changes.</p>
+
+      <div class="effect-grid" id="effect-grid">
+        <!-- Tiles injected by script -->
+      </div>
+    </div>
+  </section>
+
+  <section class="gbf-section">
+    <div class="gbf-container">
+      <p class="gbf-eyebrow gbf-eyebrow--accent">Usage</p>
+      <h2 class="gbf-section__title">Drop it in</h2>
+      <p class="gbf-section__lede">One CSS file, one JS file, one container — or no container at all for a fullscreen celebration.</p>
+
+      <pre class="gbf-code"><code>&lt;link rel="stylesheet" href="path/to/solitaire-victory.css"&gt;
+&lt;script src="path/to/solitaire-victory.js"&gt;&lt;/script&gt;
+
+&lt;div id="stage" style="height: 60vh"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  const win = new SolitaireVictory('#stage');
+
+  win.play('bounce').then(() =&gt; {
+    console.log('all 52 cards are down');
+  });
+
+  // Swap effects any time — play() accepts overrides too.
+  win.play('rain', { loop: true });
+&lt;/script&gt;</code></pre>
+
+      <h3>The one-liner</h3>
+      <pre class="gbf-code"><code>// Fullscreen overlay over your whole app. Plays once, fades out,
+// removes itself. Clicks pass straight through the entire time.
+SolitaireVictory.celebrate();
+SolitaireVictory.celebrate({ effect: 'scatter', cardWidth: 80 });</code></pre>
+
+      <h3>Options</h3>
+      <pre class="gbf-code"><code>new SolitaireVictory('#stage', {
+  effect:        'bounce',   // 'bounce' | 'scatter' | 'rain' | 'fountain' | 'cyclone'
+  cards:         52,         // deck size the effect animates
+  cardWidth:     72,         // px; height keeps the 2.5 × 3.5 poker ratio
+  speed:         1,          // global time multiplier
+  gravity:       2200,       // px/s²
+  restitution:   0.82,       // bounce: energy kept per floor hit
+  stagger:       0.4,        // bounce: seconds between card launches
+  piles:         4,          // bounce: foundation piles across the top
+  loop:          false,      // replay forever (rain recycles seamlessly)
+  trails:        null,       // null = effect default (bounce smears, others don't)
+  background:    null,       // canvas backdrop; null = transparent (your CSS shows through)
+  backColor:     '#2b4d9b',  // card-back color
+  faceDownRatio: null,       // fraction of face-down cards (rain 0.35, cyclone 0.25)
+  onComplete:    null,       // fn({ effect, willLoop }) — fires every completion
+  autoplay:      false,      // play() immediately on construct
+});</code></pre>
+
+      <h3>Methods</h3>
+      <pre class="gbf-code"><code>win.play(effect?, overrides?);  // returns a Promise: 'complete' | 'stopped'
+win.pause();
+win.resume();
+win.stop();                     // halt + wipe the canvas (trails included)
+win.clear();                    // wipe trails without ending the run
+win.setOptions({ ... });        // merge + apply; speed/gravity change live
+win.resize();                   // manual re-measure (auto via ResizeObserver)
+win.destroy();                  // tear down canvas + listeners
+win.isPlaying;                  // boolean
+SolitaireVictory.EFFECTS;                 // ['bounce', 'scatter', 'rain', 'fountain', 'cyclone']</code></pre>
+
+      <h3>Trails, the signature move</h3>
+      <pre class="gbf-code"><code>// The bounce never repaints — that's what smears the trails, exactly
+// like the 1990 original. Force it on (or off) for any effect:
+win.play('rain', { trails: true });   // rain that smears — surprisingly great
+win.play('bounce', { trails: false }); // a tidy, repainting bounce</code></pre>
+    </div>
+  </section>
+  </main>
+
+  <footer class="gbf-footer">
+    <div class="gbf-container gbf-footer__row">
+      <span>&copy; <span id="current-year"></span> by <a href="https://morganjlopes.com">Morgan Lopes</a>. <a href="https://www.goboldlyforward.com">Go Boldly Forward!</a></span>
+      <span>v1.0.0 &middot; <a href="https://github.com/GoBoldlyForward/solitaire-victory">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script src="solitaire-victory.js"></script>
+  <script>
+    document.getElementById('current-year').textContent = new Date().getFullYear();
+
+    (() => {
+      const root = document.documentElement;
+      const toggle = document.querySelector('.gbf-theme-toggle');
+      const icon = toggle.querySelector('.gbf-theme-toggle__icon');
+      const apply = (theme) => {
+        root.setAttribute('data-theme', theme);
+        const isDark = theme === 'dark';
+        icon.textContent = isDark ? '☀' : '☾';
+        toggle.setAttribute('aria-pressed', String(isDark));
+        toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+      };
+      const stored = localStorage.getItem('gbf-theme');
+      const initial = stored || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      apply(initial);
+      toggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        apply(next);
+        localStorage.setItem('gbf-theme', next);
+      });
+    })();
+
+    // ---------- Hero header ----------
+    new SolitaireVictory('#hero-cards', {
+      effect: 'bounce',
+      cardWidth: 64,
+      stagger: 0.28,
+      loop: true,
+      autoplay: true,
+    });
+
+    // ---------- Playground ----------
+    const play = new SolitaireVictory('#play-cards', {
+      effect: 'bounce',
+      cardWidth: 72,
+    });
+
+    const ctrlEffect    = document.getElementById('ctrl-effect');
+    const ctrlCardwidth = document.getElementById('ctrl-cardwidth');
+    const ctrlSpeed     = document.getElementById('ctrl-speed');
+    const ctrlDeal      = document.getElementById('ctrl-deal');
+    const ctrlClear     = document.getElementById('ctrl-clear');
+    const ctrlCelebrate = document.getElementById('ctrl-celebrate');
+
+    const valEffect    = document.getElementById('val-effect');
+    const valCardwidth = document.getElementById('val-cardwidth');
+    const valSpeed     = document.getElementById('val-speed');
+
+    ctrlEffect.addEventListener('change', () => {
+      valEffect.textContent = ctrlEffect.value;
+      play.play(ctrlEffect.value);
+    });
+    ctrlCardwidth.addEventListener('input', () => {
+      valCardwidth.textContent = ctrlCardwidth.value;
+      play.setOptions({ cardWidth: +ctrlCardwidth.value });
+    });
+    ctrlSpeed.addEventListener('input', () => {
+      valSpeed.textContent = (+ctrlSpeed.value).toFixed(2);
+      play.setOptions({ speed: +ctrlSpeed.value });
+    });
+    ctrlDeal.addEventListener('click', () => play.play(ctrlEffect.value));
+    ctrlClear.addEventListener('click', () => play.stop());
+    ctrlCelebrate.addEventListener('click', () => {
+      ctrlCelebrate.disabled = true;
+      SolitaireVictory.celebrate({ effect: ctrlEffect.value, speed: 1.4 })
+        .then(() => { ctrlCelebrate.disabled = false; });
+    });
+
+    // Kick the playground off once so the stage isn't an empty felt.
+    play.play('bounce');
+
+    // ---------- Effect gallery ----------
+    const grid = document.getElementById('effect-grid');
+    SolitaireVictory.EFFECTS.forEach((name) => {
+      const tile = document.createElement('div');
+      tile.className = 'effect-tile';
+      tile.dataset.effect = name;
+      tile.innerHTML = `
+        <div class="effect-tile__cards"></div>
+        <span class="effect-tile__label">${name}</span>
+      `;
+      grid.appendChild(tile);
+      new SolitaireVictory(tile.querySelector('.effect-tile__cards'), {
+        effect: name,
+        cards: 26,
+        cardWidth: 34,
+        stagger: 0.3,
+        speed: 1.1,
+        loop: true,
+        autoplay: true,
+      });
+    });
+  </script>
+
+</body>
+</html>
